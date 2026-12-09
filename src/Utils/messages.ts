@@ -22,7 +22,7 @@ import {
 	WAProto,
 	WATextMessage
 } from '../Types'
-import { isJidGroup, isJidNewsletter, isJidStatusBroadcast, jidNormalizedUser, jidDecode } from '../WABinary'
+import { isJidGroup, isJidNewsletter, isJidStatusBroadcast, jidDecode, jidEncode, jidNormalizedUser } from '../WABinary'
 import { sha256 } from './crypto'
 import { generateMessageIDV2, getKeyAuthor, unixTimestampSeconds } from './generics'
 import { ILogger } from './logger'
@@ -977,7 +977,7 @@ export const convertlidDevice = (jid:string, lid: string | null | undefined, mei
 	if(jidUser===mejidUser){
      return  jidDevice ? `${meLiidiser}:${jidDevice}@lid` : `${meLiidiser}@lid`;
     }
-	if(jidUser===melid)
+	if(meLiidiser && jidUser===meLiidiser)
 	{
 		return jid
 	}
@@ -986,4 +986,19 @@ export const convertlidDevice = (jid:string, lid: string | null | undefined, mei
 	const lidUser = jidDecode(lid)?.user;		
 	return  jidDevice ? `${lidUser}:${jidDevice}@lid` : `${lidUser}@lid`;
 	}
+
+export const toKeyRequestJid = (
+	jid: string,
+	lid: string | null | undefined,
+	meid: string | undefined,
+	melid: string | undefined
+) => {
+	const decoded = jidDecode(jid)
+	if(!decoded || decoded.server !== 's.whatsapp.net') {
+		return jid
+	}
+
+	const lidUser = decoded.user === jidDecode(meid)?.user ? jidDecode(melid)?.user : jidDecode(lid ?? undefined)?.user
+	return lidUser ? jidEncode(lidUser, 'lid', decoded.device) : jid
+}
 
