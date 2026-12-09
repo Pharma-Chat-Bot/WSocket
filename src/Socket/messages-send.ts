@@ -30,6 +30,7 @@ import {
 	parseAndInjectE2ESessions,
 	unixTimestampSeconds,
 	convertlidDevice,
+	toKeyRequestJid,
 	getContentType,
 	encodeNewsletterMessage
 } from '../Utils'
@@ -282,7 +283,7 @@ const lidCache = new NodeCache({
 					{
 						tag: 'key',
 						attrs: {},
-						content: jidsRequiringFetch.map(jid => ({
+						content: [...new Set(jidsRequiringFetch.map(jid => toKeyRequestJid(jid, lids, meid, melid)))].map(jid => ({
 							tag: 'user',
 							attrs: { jid }
 						}))
